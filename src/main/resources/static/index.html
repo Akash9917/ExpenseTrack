@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExpenseTrack</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <section id="auth-screen">
+    <div class="auth-card">
+      <div class="auth-logo">Expense<span>Track</span></div>
+      <div class="auth-sub">Apne finances ka poora control apke haath mein</div>
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login">Login</button>
+        <button class="auth-tab" data-tab="register">Register</button>
+      </div>
+
+      <form id="loginForm" class="auth-form">
+        <label>Email</label>
+        <input id="loginEmail" type="email" required />
+        <label>Password</label>
+        <input id="loginPassword" type="password" required />
+        <button type="submit" class="btn-primary">Login</button>
+      </form>
+
+      <form id="registerForm" class="auth-form hidden">
+        <label>Full Name</label>
+        <input id="registerName" type="text" required />
+        <label>Email</label>
+        <input id="registerEmail" type="email" required />
+        <label>Password</label>
+        <input id="registerPassword" type="password" minlength="6" required />
+        <button type="submit" class="btn-primary">Create Account</button>
+      </form>
+
+      <p id="authMessage" class="auth-message"></p>
+    </div>
+  </section>
+
+  <section id="app-screen" class="hidden app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-logo">Expense<span>Track</span></div>
+      <nav id="mainNav">
+        <button class="nav-item active" data-page="dashboard">Dashboard</button>
+        <button class="nav-item" data-page="add">Add Transaction</button>
+        <button class="nav-item" data-page="transactions">All Transactions</button>
+        <button class="nav-item" data-page="reports">Reports</button>
+        <button class="nav-item" data-page="profile">Profile</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="user-chip">
+          <div id="sideAvatar" class="avatar">R</div>
+          <div id="sideUserName">User</div>
+        </div>
+        <button id="logoutBtn" class="btn-logout">Logout</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <section class="page active" id="page-dashboard">
+        <div class="page-header">
+          <div class="page-title">Dashboard</div>
+          <div class="page-subtitle" id="dashGreeting">Good morning!</div>
+        </div>
+
+        <div class="summary-cards">
+          <div class="summary-card balance">
+            <div class="card-label">Total Balance</div>
+            <div class="card-amount" id="cardBalance">Rs.0.00</div>
+            <div class="card-count">Net amount</div>
+          </div>
+          <div class="summary-card income">
+            <div class="card-label">Total Income</div>
+            <div class="card-amount" id="cardIncome">Rs.0.00</div>
+            <div class="card-count" id="cardIncomeCount">0 transactions</div>
+          </div>
+          <div class="summary-card expense">
+            <div class="card-label">Total Expenses</div>
+            <div class="card-amount" id="cardExpense">Rs.0.00</div>
+            <div class="card-count" id="cardExpenseCount">0 transactions</div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="card-panel">
+            <div class="section-title">Recent Transactions</div>
+            <div id="recentList"></div>
+          </div>
+          <div class="card-panel">
+            <div class="section-title">Monthly Overview</div>
+            <div id="monthlyBars" class="chart-bars"></div>
+            <div class="chart-legend"><span><i class="dot income"></i>Income</span><span><i class="dot expense"></i>Expense</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-add">
+        <div class="page-header">
+          <div class="page-title">Add Transaction</div>
+          <div class="page-subtitle">Record a new income or expense</div>
+        </div>
+
+        <div class="card-panel add-form-card">
+          <form id="expenseForm">
+            <div class="type-toggle">
+              <button type="button" class="type-btn income active" data-type="INCOME">Income</button>
+              <button type="button" class="type-btn expense" data-type="EXPENSE">Expense</button>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group"><label>Amount (Rs)</label><input id="expenseAmount" type="number" step="0.01" min="0" required /></div>
+              <div class="form-group"><label>Date</label><input id="expenseDate" type="date" required /></div>
+            </div>
+
+            <div class="form-group"><label>Description</label><input id="expenseDescription" type="text" placeholder="e.g. Salary, Grocery, Rent..." required /></div>
+
+            <div class="form-row">
+              <div class="form-group"><label>Category</label><select id="expenseCategory" required></select></div>
+              <div class="form-group"><label>Note (optional)</label><input id="expenseNote" type="text" placeholder="Additional details" /></div>
+            </div>
+
+            <button type="submit" class="btn-primary">Add Transaction</button>
+          </form>
+
+          <form id="categoryForm" class="category-inline">
+            <input id="categoryName" type="text" placeholder="New category name" required />
+            <select id="categoryType">
+              <option value="EXPENSE">Expense</option>
+              <option value="INCOME">Income</option>
+            </select>
+            <button type="submit" class="btn-outline">Add Category</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="page" id="page-transactions">
+        <div class="page-header">
+          <div class="page-title">All Transactions</div>
+          <div class="page-subtitle">Your complete financial record</div>
+        </div>
+
+        <div class="filter-bar">
+          <select id="filterType" class="filter-select">
+            <option value="ALL">All Types</option>
+            <option value="INCOME">Income Only</option>
+            <option value="EXPENSE">Expense Only</option>
+          </select>
+          <select id="filterCategory" class="filter-select">
+            <option value="ALL">All Categories</option>
+          </select>
+          <select id="filterSort" class="filter-select">
+            <option value="NEWEST">Newest First</option>
+            <option value="OLDEST">Oldest First</option>
+            <option value="HIGHEST">Highest Amount</option>
+            <option value="LOWEST">Lowest Amount</option>
+          </select>
+        </div>
+
+        <div class="card-panel txn-full-card">
+          <div id="allTxnList"></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-reports">
+        <div class="page-header">
+          <div class="page-title">Reports & Analysis</div>
+          <div class="page-subtitle">Understand your spending patterns</div>
+        </div>
+
+        <div class="reports-grid">
+          <div class="card-panel">
+            <div class="section-title">Expense by Category</div>
+            <div id="expenseCategoryReport"></div>
+          </div>
+          <div class="card-panel">
+            <div class="section-title">Income by Category</div>
+            <div id="incomeCategoryReport"></div>
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <div class="section-title">Monthly Summary</div>
+          <div id="monthlySummary"></div>
+        </div>
+
+        <div class="reports-grid report-charts">
+          <div class="card-panel">
+            <div class="section-title">Income vs Expense Trend</div>
+            <div class="chart-canvas-wrap"><canvas id="reportTrendChart"></canvas></div>
+          </div>
+          <div class="card-panel">
+            <div class="section-title">Category Distribution</div>
+            <div class="chart-canvas-wrap"><canvas id="reportCategoryChart"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-profile">
+        <div class="page-header">
+          <div class="page-title">Profile</div>
+          <div class="page-subtitle">Your account information</div>
+        </div>
+
+        <div class="card-panel profile-card">
+          <div class="profile-avatar-lg" id="profileAvatar">R</div>
+          <div class="profile-name" id="profileName">User</div>
+          <div class="profile-email" id="profileEmail">email@example.com</div>
+
+          <div class="profile-stats">
+            <div class="pstat"><div class="pstat-val" id="psTotal">0</div><div class="pstat-lbl">Transactions</div></div>
+            <div class="pstat"><div class="pstat-val" id="psDays">0</div><div class="pstat-lbl">Days Active</div></div>
+            <div class="pstat"><div class="pstat-val" id="psCats">0</div><div class="pstat-lbl">Categories</div></div>
+          </div>
+
+          <div class="form-group profile-edit">
+            <label>Change Display Name</label>
+            <input id="editName" type="text" />
+            <button id="saveNameBtn" class="btn-primary" type="button">Save Changes</button>
+          </div>
+        </div>
+      </section>
+
+      <p id="message" class="message"></p>
+    </main>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
